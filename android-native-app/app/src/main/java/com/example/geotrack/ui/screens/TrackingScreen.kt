@@ -208,7 +208,7 @@ fun TrackingScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Navigation,
-                        contentDescription = "CM Attendance",
+                        contentDescription = "CM Attendance 1",
                         tint = CyanPrimary,
                         modifier = Modifier.size(24.dp)
                     )
@@ -216,7 +216,7 @@ fun TrackingScreen(
 
                 Column {
                     Text(
-                        text = "CM Attendance",
+                        text = "CM Attendance 1",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -397,7 +397,7 @@ fun TrackingScreen(
             },
             text = {
                 Text(
-                    text = "CM Attendance requires location access to record accurate GPS coordinates and track your vehicle route during your active shift.\n\nPlease grant location permission to start tracking.",
+                    text = "CM Attendance 1 requires location access to record accurate GPS coordinates and track your vehicle route during your active shift.\n\nPlease grant location permission to start tracking.",
                     color = TextSecondary,
                     fontSize = 14.sp
                 )
@@ -430,7 +430,7 @@ fun TrackingScreen(
             },
             text = {
                 Text(
-                    text = "Please turn on your phone's Location / GPS in Android Settings so CM Attendance can track your route.",
+                    text = "Please turn on your phone's Location / GPS in Android Settings so CM Attendance 1 can track your route.",
                     color = TextSecondary,
                     fontSize = 14.sp
                 )
