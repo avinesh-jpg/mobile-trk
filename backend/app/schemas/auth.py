@@ -9,7 +9,7 @@ class UserRegister(BaseModel):
     role: Optional[str] = "employee"
 
 class UserLogin(BaseModel):
-    email: EmailStr
+    email: str
     password: str
 
 class Token(BaseModel):

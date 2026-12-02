@@ -1,5 +1,6 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_current_user, require_admin
 from app.core.security import verify_password, get_password_hash, create_access_token
@@ -33,12 +34,18 @@ def register_user(user_in: UserRegister, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(user_in: UserLogin, db: Session = Depends(get_db)):
-    """Authenticate user and return JWT access token."""
-    user = db.query(User).filter(User.email == user_in.email).first()
+    """Authenticate user by email or name and return JWT access token."""
+    login_input = user_in.email.strip().lower()
+    user = db.query(User).filter(
+        or_(
+            func.lower(User.email) == login_input,
+            func.lower(User.name) == login_input
+        )
+    ).first()
     if not user or not verify_password(user_in.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="Incorrect name/email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
     if not user.is_active:

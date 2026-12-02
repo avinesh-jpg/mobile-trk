@@ -96,7 +96,7 @@ class AuthRepository(context: Context) {
         // 1. Check if user already logged in previously on this device with a valid real token
         val cachedUser = _currentUser.value
         val hasMatchingCache = cachedUser != null &&
-                cachedUser.email.equals(email, ignoreCase = true) &&
+                (cachedUser.email.equals(email, ignoreCase = true) || cachedUser.name.equals(email, ignoreCase = true)) &&
                 cachedUser.token.isNotBlank() &&
                 !cachedUser.token.startsWith("offline_jwt_token")
 
@@ -131,12 +131,13 @@ class AuthRepository(context: Context) {
                         email.substringBefore("@").replace(".", " ").split(" ")
                             .joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
                     )
+                    val resolvedEmail = json.optString("email", email)
                     val role = json.optString("role", if (email.contains("admin")) "admin" else "employee")
                     val userId = json.optString("user_id", "1")
                     val user = User(
                         id = userId,
                         name = cleanName,
-                        email = email,
+                        email = resolvedEmail,
                         role = role,
                         token = token,
                         serverHost = host

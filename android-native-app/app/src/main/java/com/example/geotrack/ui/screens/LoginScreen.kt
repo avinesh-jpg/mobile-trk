@@ -89,7 +89,7 @@ fun LoginScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Navigation,
-                    contentDescription = "CM Vehicle Logo",
+                    contentDescription = "CM Attendance Logo",
                     tint = CyanPrimary,
                     modifier = Modifier.size(38.dp)
                 )
@@ -98,14 +98,14 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "CM Vehicle",
+                text = "CM Attendance",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = CyanPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Vehicle Fleet Tracking",
+                text = "Daily Login",
                 fontSize = 14.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
@@ -139,10 +139,10 @@ fun LoginScreen(
                         }
                     }
 
-                    // Email Input
+                    // Name Input
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "EMAIL ADDRESS",
+                            text = "EMPLOYEE NAME",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextSecondary
@@ -150,7 +150,7 @@ fun LoginScreen(
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it; errorMessage = null },
-                            placeholder = { Text("Enter your email", color = TextMuted) },
+                            placeholder = { Text("Enter your name", color = TextMuted) },
                             leadingIcon = {
                                 Icon(Icons.Default.Person, contentDescription = null, tint = TextMuted)
                             },

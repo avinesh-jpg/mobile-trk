@@ -252,7 +252,7 @@ export default function LiveMap({ onNavigateTab }) {
             <div className="p-6 text-center text-slate-400 bg-slate-800/30 rounded-xl border border-slate-800">
               <Users className="w-8 h-8 mx-auto text-slate-500 mb-2" />
               <p className="text-sm font-medium text-slate-300">No field drivers registered yet</p>
-              <p className="text-xs text-slate-500 mt-1 mb-3">Add drivers and login credentials for the CM Vehicle app.</p>
+              <p className="text-xs text-slate-500 mt-1 mb-3">Add drivers and login credentials for the CM Attendance app.</p>
               {onNavigateTab && (
                 <button
                   onClick={() => onNavigateTab('users')}
