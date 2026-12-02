@@ -312,15 +312,14 @@ fun TrackingScreen(
                         letterSpacing = 2.sp
                     )
 
-                    Text(
-                        text = if (isShiftActive)
-                            "Live GPS tracking is active in background"
-                        else
-                            "Tap the button below when you begin your shift",
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        textAlign = TextAlign.Center
-                    )
+                    if (!isShiftActive) {
+                        Text(
+                            text = "Tap the button below when you begin your shift",
+                            fontSize = 13.sp,
+                            color = TextSecondary,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }

@@ -128,7 +128,7 @@ class LocationTrackingService : Service(), LocationListener, SensorEventListener
 
     private fun startTrackingService() {
         acquireWakeLock()
-        val notification = buildForegroundNotification("CM Attendance 1 Active", "Live vehicle tracking active (4s high-precision stream)")
+        val notification = buildForegroundNotification("CM Attendance 1", "Shift active")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         } else {
