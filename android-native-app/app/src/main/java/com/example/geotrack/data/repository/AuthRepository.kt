@@ -22,10 +22,23 @@ class AuthRepository(context: Context) {
     private val _currentUser = MutableStateFlow<User?>(loadSavedUser())
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
-    private val _serverHost = MutableStateFlow(
-        prefs.getString("server_host", "https://geotrack-backend-e812.onrender.com/api/v1") ?: "https://geotrack-backend-e812.onrender.com/api/v1"
-    )
+    companion object {
+        private const val DEFAULT_SERVER_HOST = "https://geotrack-backend-rjfi.onrender.com/api/v1"
+        private const val LEGACY_SUSPENDED_HOST = "https://geotrack-backend-e812.onrender.com/api/v1"
+        private const val REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/avinesh-jpg/mobile-trk/main/server_config.json"
+    }
+
+    private val _serverHost = MutableStateFlow(loadInitialServerHost())
     val serverHost: StateFlow<String> = _serverHost.asStateFlow()
+
+    private fun loadInitialServerHost(): String {
+        val saved = prefs.getString("server_host", DEFAULT_SERVER_HOST) ?: DEFAULT_SERVER_HOST
+        if (saved == LEGACY_SUSPENDED_HOST) {
+            prefs.edit().putString("server_host", DEFAULT_SERVER_HOST).apply()
+            return DEFAULT_SERVER_HOST
+        }
+        return saved
+    }
 
     private val _isOfflineMode = MutableStateFlow(prefs.getBoolean("is_offline_mode", false))
     val isOfflineMode: StateFlow<Boolean> = _isOfflineMode.asStateFlow()
@@ -36,12 +49,34 @@ class AuthRepository(context: Context) {
         if (saved != null && (saved.token.startsWith("offline_jwt_token") || saved.token.isBlank())) {
             logout()
         }
-        // Immediately ping cloud backend on app start to wake it from cold sleep
+        // Refresh server URL from remote config, then wake backend from cold sleep
         wakeUpServer()
+    }
+
+    suspend fun refreshServerHostFromRemoteConfig() {
+        withContext(Dispatchers.IO) {
+            try {
+                val conn = (URL(REMOTE_CONFIG_URL).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("Cache-Control", "no-cache")
+                    connectTimeout = 4000
+                    readTimeout = 4000
+                }
+                if (conn.responseCode in 200..299) {
+                    val text = conn.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(text)
+                    val remoteBase = json.optString("api_base", "").trim().removeSuffix("/")
+                    if (remoteBase.startsWith("https://") && remoteBase != _serverHost.value) {
+                        setServerHost(remoteBase)
+                    }
+                }
+            } catch (_: Exception) {}
+        }
     }
 
     fun wakeUpServer() {
         CoroutineScope(Dispatchers.IO).launch {
+            refreshServerHostFromRemoteConfig()
             try {
                 val host = _serverHost.value
                 val rootUrl = if (host.contains("/api/v1")) host.substringBefore("/api/v1") + "/" else "$host/"
@@ -89,7 +124,6 @@ class AuthRepository(context: Context) {
     suspend fun login(emailInput: String, passInput: String): Result<User> = withContext(Dispatchers.IO) {
         val email = emailInput.trim()
         val pass = passInput.trim()
-        val host = _serverHost.value
 
         var serverFailureReason: String? = null
 
@@ -100,10 +134,10 @@ class AuthRepository(context: Context) {
                 cachedUser.token.isNotBlank() &&
                 !cachedUser.token.startsWith("offline_jwt_token")
 
-        // Multi-attempt login with automated cloud-sleep recovery:
-        // If the server was sleeping and times out on attempt 1, wait 2.5s and retry automatically!
+        // Multi-attempt login with remote config refresh & cloud-sleep recovery:
         for (attempt in 1..2) {
             try {
+                val host = _serverHost.value
                 val loginUrl = URL("$host/auth/login")
                 val conn = (loginUrl.openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
@@ -149,11 +183,16 @@ class AuthRepository(context: Context) {
                     return@withContext Result.failure(Exception("Incorrect email or password. Please verify your credentials."))
                 } else {
                     serverFailureReason = "Server responded with error code $code"
+                    if (attempt == 1) {
+                        refreshServerHostFromRemoteConfig()
+                        delay(1500)
+                        continue
+                    }
                 }
             } catch (netEx: Exception) {
                 serverFailureReason = netEx.localizedMessage ?: "Network connection error"
                 if (attempt == 1) {
-                    // Cold-start wakeup recovery: server was triggered on attempt 1; wait 2.5s and retry attempt 2!
+                    refreshServerHostFromRemoteConfig()
                     delay(2500)
                     continue
                 }

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-export const API_BASE = import.meta.env.VITE_API_BASE || 'https://geotrack-backend-e812.onrender.com/api/v1';
-export const WS_BASE = import.meta.env.VITE_WS_BASE || 'wss://geotrack-backend-e812.onrender.com/ws/live';
+export const API_BASE = import.meta.env.VITE_API_BASE || 'https://geotrack-backend-rjfi.onrender.com/api/v1';
+export const WS_BASE = import.meta.env.VITE_WS_BASE || 'wss://geotrack-backend-rjfi.onrender.com/ws/live';
 
 
 export const api = axios.create({

@@ -6,5 +6,5 @@ data class User(
     val email: String = "employee@company.com",
     val role: String = "technician", // technician, dispatcher, manager
     val token: String = "jwt_mock_token_geotrack",
-    val serverHost: String = "https://geotrack-backend-e812.onrender.com/api/v1"
+    val serverHost: String = "https://geotrack-backend-rjfi.onrender.com/api/v1"
 )
